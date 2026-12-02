@@ -33,7 +33,7 @@ aicup2026-go/
 ## 快速開始
 
 **1. 取得程式碼**
-
+ 
 ```bash
 git clone https://github.com/AuricTW/aicup2026-go.git
 cd aicup2026-go
