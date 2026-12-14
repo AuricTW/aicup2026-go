@@ -264,23 +264,28 @@ set_ylabel_cjk(axs[0], '平均得分')
 for ax in axs[1:]: ax.tick_params(labelleft=False)
 save_figure(fig, str(ROOT / 'render/figs/c1_fig8_1.png'))
 
-# figure 8.2: (a) effects of R and M by question size (F2), (b) effects of R, M, C by same-colour group (F3)
-fig, (ax1, ax2) = new_figure(6.2, ncols=2)
-for t, col, mk, off in (('R', ORANGE, 'o', -0.08), ('M', BLUE, 's', 0.08)):
-    gq = a2['gain_by_q'][t]
-    ax1.errorbar(np.arange(4) + off, [gq[q]['mean'] for q in QS], yerr=[gq[q]['h'] for q in QS], fmt=mk + '-', color=col, ms=4,
-                 lw=1.0, capsize=2.5, label=NM[t])
-ax1.axhline(0, color=GREY, lw=0.8); ax1.set_xticks(range(4)); ax1.set_xticklabels(QS); ax1.set_xlabel('題目局數 q')
-set_ylabel_cjk(ax1, '效果'); ax1.legend(loc='upper right', fontsize=7.5); ax1.set_title('（a）依題目局數（24 個情節）', fontsize=9)
-for t, col, mk, off in (('R', ORANGE, 'o', -0.12), ('M', BLUE, 's', 0.0), ('C', AQUA, '^', 0.12)):
-    eg = a3[t]['effect']
-    ax2.errorbar(np.arange(3) + off, [eg[g_]['mean'] for g_ in GL], yerr=[eg[g_]['h'] for g_ in GL], fmt=mk + '-', color=col, ms=4,
-                 lw=1.0, capsize=2.5, label=NM[t])
-ax2.axhline(0, color=GREY, lw=0.8); ax2.set_xticks(range(3)); ax2.set_xticklabels(GL); ax2.set_xlabel('畫廊中的同色棋局數')
-set_ylabel_cjk(ax2, '效果'); ax2.legend(loc='upper left', fontsize=7.5); ax2.set_title('（b）單局題依同色棋局數（48 個情節）', fontsize=9)
+# figure 8.2: (a) effects of R and M by question size (F2), (b) effects of R, M, C by same-colour group (F3).
+# Dot-and-whisker in the style of figure 7.1 (12-13; replaces a line plot whose error bars overlapped): one row per
+# condition, the evidence items offset within a row, horizontal 95 % t intervals, one legend below both panels.
 from matplotlib.ticker import MultipleLocator
-ax1.yaxis.set_major_locator(MultipleLocator(0.004)); ax2.yaxis.set_major_locator(MultipleLocator(0.01))
-for ax in (ax1, ax2): ax.yaxis.set_major_formatter(lambda v, _: f'{v:+.3f}'.replace('-', '−') if abs(v) > 1e-9 else '0')
+fig, (ax1, ax2) = new_figure(6.2, ncols=2)
+MK8 = {'R': ('o', ORANGE), 'M': ('s', BLUE), 'C': ('^', AQUA)}
+for ax, eff8, rows, keys, title, offs in (
+        (ax1, a2['gain_by_q'], QS, [f'{q} 局' for q in QS], '（a）依題目局數（24 個情節）', {'R': 0.13, 'M': -0.13}),
+        (ax2, {t: a3[t]['effect'] for t in 'RMC'}, GL, GL, '（b）單局題依同色棋局數（48 個情節）', {'R': 0.2, 'M': 0.0, 'C': -0.2})):
+    ys = np.arange(len(rows))[::-1]
+    for t, off in offs.items():
+        mk, col = MK8[t]
+        ax.errorbar([eff8[t][r]['mean'] for r in rows], ys + off, xerr=[eff8[t][r]['h'] for r in rows], fmt=mk, ms=4.2, color=col,
+                    ecolor=col, elinewidth=1.0, capsize=2.2, label=NM[t])
+    ax.axvline(0, color=GREY, lw=0.8); ax.set_yticks(ys); ax.set_yticklabels(keys); ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_title(title, fontsize=9); ax.set_xlabel('效果（加入 − 不加入）')
+    ax.xaxis.set_major_formatter(lambda v, _: '0' if abs(v) < 1e-12 else f'{v:.3f}'.replace('-', '−'))
+    ax.grid(axis='x', color='#e6e5e0', lw=0.6); ax.set_axisbelow(True)
+ax1.xaxis.set_major_locator(MultipleLocator(0.005)); ax2.xaxis.set_major_locator(MultipleLocator(0.01))
+h_, l_ = ax2.get_legend_handles_labels()
+fig.legend(h_, l_, loc='lower center', ncol=3, fontsize=8, frameon=False, bbox_to_anchor=(0.5, -0.01))
+fig.get_layout_engine().set(rect=(0, 0.07, 1, 0.93))
 save_figure(fig, str(ROOT / 'render/figs/c1_fig8_2.png'))
 
 # figure 8.3 (12-11): the usual interaction plot of the cell means, same-colour group x MaxSim (single-game questions);
