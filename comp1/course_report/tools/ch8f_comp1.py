@@ -249,19 +249,23 @@ ax2.set_xlabel('畫廊中與題目同色的棋局數'); set_ylabel_cjk(ax2, '單
 ax2.legend(loc='lower right', fontsize=8); ax2.set_title('（b）單局題依同色棋局數', fontsize=9)
 save_figure(fig, str(ROOT / 'render/figs/c1_fig3_1.png'))
 
-# figure 8.1: interaction plots (two-way means averaged over the other two factors)
+# figure 8.1: interaction plots (two-way means averaged over the other two factors), all six pairs of R, M, U, C in a
+# 2 x 3 grid (12-16; the earlier three-panel version left out U although the caption names all four evidence items).
+# U x C is zero by definition (U acts on multi-game questions only, C on single-game ones), so its lines are parallel.
 NM = {'R': '再戰 R', 'M': 'MaxSim M', 'U': '樞紐度 U', 'C': '對手社群 C'}
-fig, axs = new_figure(5.4, ncols=3)
-for ax, (a, b) in zip(axs, (('R', 'M'), ('M', 'C'), ('R', 'C'))):         # 12-08 review: U x C is zero by definition
+PAIRS8 = (('R', 'M'), ('R', 'U'), ('R', 'C'), ('M', 'U'), ('M', 'C'), ('U', 'C'))
+fig, axs = new_figure(9.6, ncols=3, nrows=2)
+for k, (ax, (a, b)) in enumerate(zip(axs.flat, PAIRS8)):
     tw = a1['two_way'][a + b]
     for j, col, mk in ((0, GREY, 'o'), (1, BLUE, 's')):
         ax.plot([0, 1], [tw[f'0{j}'], tw[f'1{j}']], mk + '-', color=col, ms=4, lw=1.2, label=f'{b} {"加入" if j else "不加入"}')
     ax.set_xticks([0, 1]); ax.set_xticklabels(['不加入', '加入']); ax.set_xlim(-0.25, 1.25); ax.set_xlabel(NM[a])
     ax.set_ylim(0.7695, 0.7790); ax.legend(loc='upper left', fontsize=7, handlelength=1.6)
-    ax.set_title(f'（{"abc"[[("R","M"),("M","C"),("R","C")].index((a,b))]}）{a} × {b}', fontsize=9)
+    ax.set_title(f'（{"abcdef"[k]}）{a} × {b}', fontsize=9)
     ax.yaxis.set_major_formatter(lambda v, _: f'{v:.3f}')
-set_ylabel_cjk(axs[0], '平均得分')
-for ax in axs[1:]: ax.tick_params(labelleft=False)
+    if k % 3: ax.tick_params(labelleft=False)
+for ax in axs[:, 0]: set_ylabel_cjk(ax, '平均得分')
+fig.get_layout_engine().set(hspace=0.10)     # room between the top row's x labels and the (d)–(f) titles; same figure size
 save_figure(fig, str(ROOT / 'render/figs/c1_fig8_1.png'))
 
 # figure 8.2: (a) effects of R and M by question size (F2), (b) effects of R, M, C by same-colour group (F3).
