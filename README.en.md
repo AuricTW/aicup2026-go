@@ -13,10 +13,10 @@
 
 ## Competitions and results
 
-| | Competition | Team | Participants / teams registered | Private Leaderboard | Code |
+| | Competition | Participants / teams registered | Team | Private Leaderboard | Code |
 |:---:|---|:---:|:---:|:---:|:---:|
-| 1 | Identifying players from sets of Go game records | TEAM_11307 | 354 / 242 | **0.923441** (rank 4) | [`comp1/`](comp1/README.en.md) |
-| 2 | Predicting player rank from Go game records | TEAM_11306 | 421 / 278 | **0.789846** (rank 6) | [`comp2/`](comp2/README.en.md) |
+| 1 | Identifying players from sets of Go game records | 354 / 242 | TEAM_11307 | **0.923441** (rank 4) | [`comp1/`](comp1/README.en.md) |
+| 2 | Predicting player rank from Go game records | 421 / 278 | TEAM_11306 | **0.789846** (rank 6) | [`comp2/`](comp2/README.en.md) |
 
 Each competition folder has its own README covering installation, data placement, run order, the inputs and outputs of the main modules, and how to reproduce the final submission.
 
